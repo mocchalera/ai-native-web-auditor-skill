@@ -17,5 +17,4 @@
 
 - Stable scoring model.
 - Versioned compatibility matrix.
-- Release artifacts for GitHub.
 - Example audit reports for multiple site types.

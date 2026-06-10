@@ -1,6 +1,6 @@
 # AI Native Web Auditor / Implementer Skill
 
-SEO、AIO、LLMO、AIクローラー方針、構造化データ、Core Web Vitals、アクセシビリティ、AIエージェント対応をまとめて監査・実装・検証するための、主要コーディングエージェント対応スキルです。
+SEO、AIO、LLMO、AIクローラー方針、構造化データ、Core Web Vitals、アクセシビリティ、AIエージェント対応をまとめて監査・実装・検証するためのスキルです。
 
 ## 対応エージェント
 
@@ -46,7 +46,3 @@ AI Native Web Auditorスキルを使って、https://example.com をSEO、AIO、
 ```bash
 python3 .agents/skills/ai-native-web-auditor/scripts/audit_site.py https://example.com --max-pages 20 --format markdown --out audit-report.md
 ```
-
-## 公開リポジトリ化
-
-このフォルダ一式をGitHubにpushすれば、公開配布用のベースになります。必要に応じて、`README.md`、`LICENSE`、`docs/`、`templates/`、`.github/`を自分のブランド名に合わせて調整してください。

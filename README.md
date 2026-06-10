@@ -9,8 +9,6 @@ A portable agent skill for auditing, implementing, and verifying modern website 
 - AI crawler governance: robots.txt and CDN/WAF policy for search vs training crawlers;
 - Performance and accessibility: Core Web Vitals, semantic controls, mobile usability.
 
-This repository is designed to be copied into public GitHub repositories and used by major coding agents.
-
 ## Supported agents
 
 | Agent/tool | Included support |
@@ -36,9 +34,7 @@ It does aim to create the strongest verifiable implementation state:
 
 ## Quick start
 
-### Use inside this repository
-
-Open the repository in Codex, Claude Code, Antigravity, or Cursor and ask:
+Use the skill with Codex, Claude Code, Antigravity, Cursor, or another AGENTS.md-compatible agent:
 
 ```text
 Use the AI Native Web Auditor skill to audit https://example.com for SEO, AIO, LLMO, structured data, AI crawler policy, and agent-ready UX. Produce prioritized fixes.
@@ -57,23 +53,6 @@ This script uses static HTML only. It is a starting point, not a replacement for
 ```bash
 chmod +x scripts/install-local.sh
 ./scripts/install-local.sh all
-```
-
-## Repository layout
-
-```text
-.
-├── AGENTS.md                              # Cross-agent project instructions
-├── CLAUDE.md                              # Claude Code entrypoint; imports AGENTS.md
-├── .agents/skills/ai-native-web-auditor/  # Codex skill copy
-├── .claude/skills/ai-native-web-auditor/  # Claude Code skill copy
-├── .agent/skills/ai-native-web-auditor/   # Antigravity skill copy
-├── .cursor/rules/                         # Cursor Project Rules
-├── skills/ai-native-web-auditor/          # Canonical skill source
-├── docs/                                  # Methodology and install docs
-├── templates/                             # Reports, robots.txt, JSON-LD, content blocks
-├── examples/                              # Example inputs and reports
-└── scripts/                               # Package validation and installation helpers
 ```
 
 ## Core concept
