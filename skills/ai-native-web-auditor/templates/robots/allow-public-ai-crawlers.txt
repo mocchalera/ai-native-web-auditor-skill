@@ -1,0 +1,19 @@
+# Public search and AI crawler access allowed.
+# Review business, legal, and platform policy before production use.
+
+User-agent: *
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+Sitemap: https://example.com/sitemap.xml

@@ -1,0 +1,16 @@
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "Example Local Business",
+  "url": "https://example.com/",
+  "telephone": "+81-00-0000-0000",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Street address",
+    "addressLocality": "City",
+    "addressRegion": "Prefecture",
+    "postalCode": "000-0000",
+    "addressCountry": "JP"
+  },
+  "openingHoursSpecification": []
+}

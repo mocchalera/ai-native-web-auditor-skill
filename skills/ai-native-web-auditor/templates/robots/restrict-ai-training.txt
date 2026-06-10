@@ -1,0 +1,13 @@
+# Template for allowing ordinary public crawling while restricting some AI training crawlers.
+# This is not access control. Use authentication for private content.
+
+User-agent: *
+Allow: /
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+Sitemap: https://example.com/sitemap.xml

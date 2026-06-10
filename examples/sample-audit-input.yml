@@ -1,0 +1,20 @@
+site:
+  url: https://example.com
+  business_type: local_business
+  cms_or_stack: WordPress
+  target_locales:
+    - ja-JP
+  primary_goals:
+    - inquiry
+    - reservation
+  implementation_mode: audit_only
+ai_visibility_policy:
+  google_ai_search: allow
+  openai_search: allow
+  openai_training: disallow
+  bing_copilot: allow
+telemetry:
+  google_search_console: unavailable
+  bing_webmaster_tools: unavailable
+  ga4: unavailable
+  server_logs: unavailable

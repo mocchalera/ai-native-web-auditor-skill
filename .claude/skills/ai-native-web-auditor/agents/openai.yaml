@@ -1,0 +1,6 @@
+interface:
+  display_name: "AI Native Web Auditor"
+  short_description: "Audit SEO, AIO, LLMO, crawler policy, and agent UX."
+  default_prompt: "Use $ai-native-web-auditor to audit https://example.com and produce prioritized verified fixes."
+policy:
+  allow_implicit_invocation: true

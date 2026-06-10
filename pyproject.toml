@@ -1,0 +1,11 @@
+[project]
+name = "ai-native-web-auditor-skill"
+version = "0.1.0"
+description = "Portable agent skill for SEO, AIO, LLMO, structured data, crawler governance, and agent-ready website audits."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "AI Native Web Auditor contributors" }]
+
+[tool.ruff]
+line-length = 100

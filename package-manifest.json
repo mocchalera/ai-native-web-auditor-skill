@@ -1,0 +1,15 @@
+{
+  "name": "ai-native-web-auditor-skill",
+  "version": "0.1.0",
+  "created": "2026-06-10",
+  "description": "Portable SEO/AIO/LLMO/agent-ready website auditor skill package.",
+  "entrypoints": {
+    "codex": ".agents/skills/ai-native-web-auditor/SKILL.md",
+    "claude_code": ".claude/skills/ai-native-web-auditor/SKILL.md",
+    "antigravity": ".agent/skills/ai-native-web-auditor/SKILL.md",
+    "cursor": ".cursor/rules/ai-native-web-auditor.mdc",
+    "generic_agents": "AGENTS.md"
+  },
+  "canonical_skill": "skills/ai-native-web-auditor/SKILL.md",
+  "license": "MIT"
+}

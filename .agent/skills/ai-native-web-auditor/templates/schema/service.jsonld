@@ -1,0 +1,13 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": "Example Service",
+  "description": "Must match visible service content.",
+  "provider": {
+    "@type": "Organization",
+    "name": "Example Organization",
+    "url": "https://example.com/"
+  },
+  "areaServed": "JP",
+  "serviceType": "Consulting"
+}

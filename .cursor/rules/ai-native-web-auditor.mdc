@@ -1,0 +1,15 @@
+---
+description: Apply when editing or using the AI Native Web Auditor skill for SEO, AIO/AI Search, LLMO, structured data, crawler governance, accessibility, and agent-ready UX.
+globs: "**/*.{md,mdc,yml,yaml,json,py,html,tsx,jsx,ts,js,astro,vue,liquid}"
+alwaysApply: false
+---
+
+# AI Native Web Auditor Cursor Rule
+
+- Treat the website as three layers: Human Experience, AI Truth, Agent Action.
+- Do not promise rankings, indexing, AI citations, traffic, or conversions.
+- Do not create hidden AI-only content, cloaking, fake reviews, fake citations, fake authors, or deceptive structured data.
+- When editing templates or docs, keep visible human content and machine-readable data consistent.
+- For SEO/AIO/LLMO claims that may have changed, prefer current official documentation.
+- For implementation work, prioritize critical crawl/index, canonical, robots, noindex, structured data, and conversion-flow defects before polish.
+- Run `python3 scripts/validate_package.py` after changing package structure or skill copies.
