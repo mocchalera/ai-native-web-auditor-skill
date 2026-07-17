@@ -7,6 +7,8 @@ A portable agent skill for auditing, implementing, and verifying modern website 
 - LLMO: LLM-readable official truth layers, summaries, comparisons, evidence, freshness;
 - Agent-ready UX: semantic HTML, accessible forms, deterministic inquiry/reservation/checkout flows;
 - AI crawler governance: robots.txt and CDN/WAF policy for search vs training crawlers;
+- Evidence governance: canonical fact ledgers, source types, owners, verification dates, and expiry rules;
+- Recruiting: career-page decision content, JobPosting lifecycle, interview evidence, and application flows;
 - Performance and accessibility: Core Web Vitals, semantic controls, mobile usability.
 
 ## Supported agents
@@ -47,6 +49,12 @@ python3 .agents/skills/ai-native-web-auditor/scripts/audit_site.py https://examp
 ```
 
 This script uses static HTML only. It is a starting point, not a replacement for rendered-page testing, Search Console, Bing Webmaster Tools, server logs, or manual review.
+
+For a recruiting or career site, enable the recruiting profile:
+
+```bash
+python3 .agents/skills/ai-native-web-auditor/scripts/audit_site.py https://example.com/careers --profile recruiting --max-pages 20 --format markdown
+```
 
 ### Install locally for all supported agents
 

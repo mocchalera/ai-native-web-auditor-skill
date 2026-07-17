@@ -40,3 +40,5 @@ Total score: 1000 points. A site with any `critical` issue cannot be called read
 ## Scoring rule
 
 Score only what you can inspect. If telemetry is unavailable, mark the evidence gap and do not invent numbers.
+
+Use the Access, Clarity, Evidence, Distinctiveness, and Measurement layers in `references/aio-diagnostic-model.md` to prioritize work, not as a second score. Profile-specific findings, including recruiting findings, consume the existing module points rather than increasing the 1000-point total.

@@ -14,6 +14,7 @@ Contributions are welcome if they improve practical, ethical, verifiable website
 
 ```bash
 python3 scripts/validate_package.py
+python3 -m unittest discover -s tests -v
 ```
 
 If you change the canonical skill, run:

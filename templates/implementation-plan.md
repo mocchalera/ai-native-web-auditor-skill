@@ -3,6 +3,7 @@
 ## Scope
 
 - Target: {{target}}
+- Profile: {{profile}}
 - Business type: {{business_type}}
 - Primary conversion: {{conversion}}
 
@@ -21,6 +22,7 @@
 
 ## Phase 3: AIO / LLMO content upgrades
 
+- [ ] Reconcile decision-critical facts and assign owners/review dates.
 - [ ] Add summary blocks.
 - [ ] Add service/product scope and exclusions.
 - [ ] Add comparison tables.
@@ -34,7 +36,15 @@
 
 ## Phase 5: Measurement
 
-- [ ] Search Console.
-- [ ] Bing Webmaster Tools.
-- [ ] AI referral segments.
-- [ ] Server/CDN crawler logs.
+- [ ] Availability: status, indexing, crawler access, freshness.
+- [ ] Visibility: official reports and reproducible answer-accuracy observations.
+- [ ] Engagement: referral segments and decision-content use.
+- [ ] Outcome: agreed conversion and quality signals.
+
+## Recruiting profile additions
+
+- [ ] Reconcile canonical job facts with ATS and external channels.
+- [ ] Validate active-job `JobPosting` markup and closing behavior.
+- [ ] Map priority candidate questions to official facts and firsthand evidence.
+- [ ] Verify consent, anonymity, and review boundaries for employee material.
+- [ ] Test the complete application flow and success state.

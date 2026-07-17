@@ -15,5 +15,7 @@ jobs:
           python-version: '3.11'
       - name: Validate package structure
         run: python3 scripts/validate_package.py
+      - name: Run audit script tests
+        run: python3 -m unittest discover -s tests -v
       - name: Smoke test audit script help
         run: python3 .agents/skills/ai-native-web-auditor/scripts/audit_site.py --help

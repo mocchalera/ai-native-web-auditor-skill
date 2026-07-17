@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Added answer-pipeline failure stages and evidence/fact governance.
+- Added the recruiting profile for candidate questions, JobPosting lifecycle, interviews, and application flows.
+- Added reusable fact-ledger, measurement, candidate-question, decision-answer, and JobPosting templates.
+- Added deterministic recruiting checks and standard-library unit/integration coverage.
+
 ## 0.1.0 - 2026-06-10
 
 Initial release.

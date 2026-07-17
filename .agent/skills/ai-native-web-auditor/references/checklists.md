@@ -34,6 +34,7 @@ Use these checklists as evidence-based prompts. Do not mark an item as passed un
 
 ## AIO / LLMO readiness
 
+- [ ] each material issue is assigned to the earliest supported answer-pipeline failure stage
 - [ ] page contains a concise answer/summary block
 - [ ] entity names are consistent
 - [ ] target audience and exclusions are explicit
@@ -43,6 +44,8 @@ Use these checklists as evidence-based prompts. Do not mark an item as passed un
 - [ ] comparisons are structured and fair
 - [ ] tables are HTML, not image-only
 - [ ] dates and freshness signals are present where needed
+- [ ] decision-critical claims have a source of truth, owner, verification date, and review/expiry rule
+- [ ] official facts, firsthand experience, inference, and unknowns are distinguishable
 - [ ] no hidden prompts or AI-only manipulative instructions exist
 
 ## Structured data
@@ -95,6 +98,7 @@ Use these checklists as evidence-based prompts. Do not mark an item as passed un
 
 ## Measurement
 
+- [ ] availability, visibility, engagement, and outcome are reported separately
 - [ ] Google Search Console is configured
 - [ ] Bing Webmaster Tools is configured where relevant
 - [ ] GA4 or equivalent analytics records AI referrals
@@ -103,3 +107,8 @@ Use these checklists as evidence-based prompts. Do not mark an item as passed un
 - [ ] conversion tracking is configured
 - [ ] monthly freshness review exists
 - [ ] AI citation and answer-quality reviews are scheduled
+- [ ] prompt observations preserve platform, date, locale, login/search state, prompt, answer, and cited URLs
+
+## Recruiting profile
+
+When the target includes career pages, employer branding, hiring, or job listings, load and apply `references/domain-profiles/recruiting.md`. Do not mark recruiting checks as passed from generic page metadata alone.

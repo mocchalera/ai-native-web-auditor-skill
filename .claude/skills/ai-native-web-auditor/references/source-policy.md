@@ -20,6 +20,7 @@ Search and AI platform guidance changes frequently. Before making current claims
 - agent skill directory conventions;
 - tool-specific rule formats;
 - AI answer/citation measurement features.
+- JobPosting eligibility, required/recommended fields, and job-removal notification behavior.
 
 ## Report language
 
@@ -28,3 +29,4 @@ When uncertain, say:
 - "The current evidence shows..."
 - "This should be verified in live logs/Search Console."
 - "This is a readiness improvement, not a guarantee."
+- "This template is a starting point; verify current official eligibility requirements before publishing."

@@ -17,8 +17,9 @@ import urllib.parse
 import urllib.request
 from collections import deque
 from dataclasses import dataclass, field, asdict
+from datetime import date, datetime, timezone
 from html.parser import HTMLParser
-from typing import Dict, Iterable, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 USER_AGENT = "ai-native-web-auditor/0.1 (+https://github.com/)"
 
@@ -32,6 +33,7 @@ class Finding:
     impact: str
     fix: str
     evidence: List[str] = field(default_factory=list)
+    failure_stage: str = ""
 
 
 @dataclass
@@ -54,6 +56,8 @@ class PageAudit:
     images_missing_alt: int = 0
     json_ld_count: int = 0
     json_ld_valid_count: int = 0
+    json_ld_types: List[str] = field(default_factory=list)
+    job_posting_count: int = 0
     forms: int = 0
     inputs: int = 0
     inputs_without_label_or_name: int = 0
@@ -206,35 +210,223 @@ def fetch(url: str, timeout: int = 15) -> Tuple[Optional[int], str, Dict[str, st
         return None, url, {}, "", str(e)
 
 
-def parse_json_ld(blocks: Iterable[str]) -> int:
+def flatten_json_ld(value: Any) -> List[Dict[str, Any]]:
+    nodes: List[Dict[str, Any]] = []
+    if isinstance(value, list):
+        for item in value:
+            nodes.extend(flatten_json_ld(item))
+    elif isinstance(value, dict):
+        nodes.append(value)
+        graph = value.get("@graph")
+        if isinstance(graph, list):
+            for item in graph:
+                nodes.extend(flatten_json_ld(item))
+    return nodes
+
+
+def parse_json_ld(blocks: Iterable[str]) -> Tuple[int, List[Dict[str, Any]]]:
     valid = 0
+    nodes: List[Dict[str, Any]] = []
     for block in blocks:
         if not block:
             continue
         try:
-            json.loads(block)
+            value = json.loads(block)
             valid += 1
+            nodes.extend(flatten_json_ld(value))
         except Exception:
             # Some sites include multiple objects separated by comments or invalid trailing data.
             pass
-    return valid
+    return valid, nodes
 
 
-def add_finding(page: PageAudit, severity: str, module: str, finding: str, impact: str, fix: str, evidence: Optional[List[str]] = None):
-    page.findings.append(Finding(severity, module, page.url, finding, impact, fix, evidence or []))
+def schema_types(nodes: Iterable[Dict[str, Any]]) -> List[str]:
+    found = set()
+    for node in nodes:
+        value = node.get("@type")
+        values = value if isinstance(value, list) else [value]
+        for item in values:
+            if isinstance(item, str) and item:
+                found.add(item.rstrip("/").rsplit("/", 1)[-1])
+    return sorted(found)
 
 
-def audit_page(url: str, root_url: str, timeout: int) -> Tuple[PageAudit, List[str]]:
+def nodes_of_type(nodes: Iterable[Dict[str, Any]], schema_type: str) -> List[Dict[str, Any]]:
+    matches = []
+    for node in nodes:
+        value = node.get("@type")
+        values = value if isinstance(value, list) else [value]
+        normalized = {
+            item.rstrip("/").rsplit("/", 1)[-1]
+            for item in values
+            if isinstance(item, str)
+        }
+        if schema_type in normalized:
+            matches.append(node)
+    return matches
+
+
+FAILURE_STAGE_BY_MODULE = {
+    "crawl-index": "discovery",
+    "technical-seo": "access",
+    "seo": "understanding",
+    "aio-llmo": "selection",
+    "structured-data": "understanding",
+    "crawler-governance": "access",
+    "agent-ready": "not-applicable",
+    "accessibility": "not-applicable",
+    "performance": "access",
+    "measurement": "generation-attribution",
+}
+
+
+def add_finding(
+    page: PageAudit,
+    severity: str,
+    module: str,
+    finding: str,
+    impact: str,
+    fix: str,
+    evidence: Optional[List[str]] = None,
+    failure_stage: Optional[str] = None,
+):
+    page.findings.append(Finding(
+        severity,
+        module,
+        page.url,
+        finding,
+        impact,
+        fix,
+        evidence or [],
+        failure_stage or FAILURE_STAGE_BY_MODULE.get(module, "not-applicable"),
+    ))
+
+
+def valid_through_state(value: Any, today: Optional[date] = None) -> str:
+    if not isinstance(value, str) or not value.strip():
+        return "invalid"
+    raw = value.strip()
+    today = today or datetime.now(timezone.utc).date()
+    try:
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", raw):
+            return "expired" if date.fromisoformat(raw) < today else "current"
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        return "expired" if parsed < datetime.now(timezone.utc) else "current"
+    except ValueError:
+        return "invalid"
+
+
+def audit_recruiting_schema(
+    page: PageAudit,
+    nodes: Iterable[Dict[str, Any]],
+    today: Optional[date] = None,
+) -> None:
+    node_list = list(nodes)
+    nodes_by_id = {
+        node.get("@id"): node
+        for node in node_list
+        if isinstance(node.get("@id"), str)
+    }
+    job_postings = nodes_of_type(node_list, "JobPosting")
+    page.job_posting_count = len(job_postings)
+    for index, job in enumerate(job_postings, start=1):
+        required = ("title", "description", "datePosted", "employmentType", "hiringOrganization")
+        missing = [field_name for field_name in required if not job.get(field_name)]
+        if not job.get("jobLocation") and not job.get("jobLocationType"):
+            missing.append("jobLocation or jobLocationType")
+        if missing:
+            add_finding(
+                page,
+                "high",
+                "structured-data",
+                "JobPosting is missing baseline decision fields",
+                "Candidates and search systems may receive an incomplete or ambiguous description of the role.",
+                "Add truthful visible job details and matching JobPosting fields, then verify current official eligibility requirements.",
+                [f"JobPosting #{index}: {', '.join(missing)}"],
+                "understanding",
+            )
+
+        organization = job.get("hiringOrganization")
+        resolved_organization = organization
+        if isinstance(organization, dict) and organization.get("@id"):
+            resolved_organization = nodes_by_id.get(organization.get("@id"), organization)
+        if organization and (not isinstance(resolved_organization, dict) or not resolved_organization.get("name")):
+            add_finding(
+                page,
+                "high",
+                "structured-data",
+                "JobPosting hiringOrganization lacks an organization name",
+                "The employer identity is not explicit or cannot be reconciled with the visible hiring brand.",
+                "Provide a truthful Organization object with the visible employer name and canonical identity link.",
+                [f"JobPosting #{index}"],
+                "understanding",
+            )
+
+        date_posted = job.get("datePosted")
+        if date_posted and valid_through_state(date_posted, today=today) == "invalid":
+            add_finding(
+                page,
+                "medium",
+                "structured-data",
+                "JobPosting datePosted is not a valid ISO date or datetime",
+                "The publication date may be ignored or misunderstood.",
+                "Use a truthful ISO 8601 date or datetime and keep it consistent with the visible publication date.",
+                [f"JobPosting #{index}: datePosted={date_posted}"],
+                "understanding",
+            )
+
+        valid_through = job.get("validThrough")
+        if valid_through:
+            state = valid_through_state(valid_through, today=today)
+            if state == "expired":
+                add_finding(
+                    page,
+                    "high",
+                    "structured-data",
+                    "Expired JobPosting remains published",
+                    "A closed role may continue to look active to candidates and search systems.",
+                    "Confirm the recruiting status, remove or expire the markup and application path, and update feeds, sitemaps, ATS, and external channels.",
+                    [f"JobPosting #{index}: validThrough={valid_through}"],
+                    "understanding",
+                )
+            elif state == "invalid":
+                add_finding(
+                    page,
+                    "medium",
+                    "structured-data",
+                    "JobPosting validThrough is not a valid ISO date or datetime",
+                    "The closing date may be ignored or misunderstood.",
+                    "Use a truthful ISO 8601 date or datetime and keep it consistent with the visible deadline.",
+                    [f"JobPosting #{index}: validThrough={valid_through}"],
+                    "understanding",
+                )
+
+        if str(job.get("jobLocationType", "")).upper() == "TELECOMMUTE" and not job.get("applicantLocationRequirements"):
+            add_finding(
+                page,
+                "medium",
+                "structured-data",
+                "Remote JobPosting lacks applicant location requirements",
+                "Candidates may not know which countries or regions are eligible for remote work.",
+                "Publish the remote-work geography and add matching applicantLocationRequirements when truthful.",
+                [f"JobPosting #{index}"],
+                "understanding",
+            )
+
+
+def audit_page(url: str, root_url: str, timeout: int, profile: str = "generic") -> Tuple[PageAudit, List[str]]:
     status, final_url, headers, text, error = fetch(url, timeout=timeout)
     page = PageAudit(url=url, status=status, final_url=final_url, content_type=headers.get("content-type", ""))
     discovered_links: List[str] = []
 
     if error:
-        add_finding(page, "critical" if status is None or (status >= 500 if status else True) else "high", "crawl-index", "Fetch failed or returned error", "Search engines and agents may not access this page reliably.", "Fix server, DNS, TLS, WAF, or redirect issues and re-test.", [error])
+        add_finding(page, "critical" if status is None or (status >= 500 if status else True) else "high", "crawl-index", "Fetch failed or returned error", "Search engines and agents may not access this page reliably.", "Fix server, DNS, TLS, WAF, or redirect issues and re-test.", [error], "access")
         return page, discovered_links
 
     if status and status >= 400:
-        add_finding(page, "critical" if status >= 500 else "high", "crawl-index", f"HTTP status {status}", "Important pages with error status cannot perform well in search or agent flows.", "Return 200 for valid pages or redirect intentionally.", [f"status={status}"])
+        add_finding(page, "critical" if status >= 500 else "high", "crawl-index", f"HTTP status {status}", "Important pages with error status cannot perform well in search or agent flows.", "Return 200 for valid pages or redirect intentionally.", [f"status={status}"], "access")
 
     if "html" not in (page.content_type or "").lower():
         return page, discovered_links
@@ -256,7 +448,8 @@ def audit_page(url: str, root_url: str, timeout: int) -> Tuple[PageAudit, List[s
     page.images = parser.images
     page.images_missing_alt = parser.images_missing_alt
     page.json_ld_count = len(parser.json_ld_blocks)
-    page.json_ld_valid_count = parse_json_ld(parser.json_ld_blocks)
+    page.json_ld_valid_count, json_ld_nodes = parse_json_ld(parser.json_ld_blocks)
+    page.json_ld_types = schema_types(json_ld_nodes)
     page.forms = parser.forms
     page.inputs = len(parser.inputs)
     page.inputs_without_label_or_name = sum(
@@ -286,9 +479,9 @@ def audit_page(url: str, root_url: str, timeout: int) -> Tuple[PageAudit, List[s
         add_finding(page, "medium", "seo", "Multiple H1 headings", "Multiple primary headings can blur page intent.", "Use one primary H1 unless the document structure intentionally requires more.", page.h1[:5])
 
     if not page.canonical:
-        add_finding(page, "medium", "crawl-index", "Missing canonical URL", "Duplicate URL signals may be harder to consolidate.", "Add a self-referencing canonical URL unless another canonical target is intentional.")
+        add_finding(page, "medium", "crawl-index", "Missing canonical URL", "Duplicate URL signals may be harder to consolidate.", "Add a self-referencing canonical URL unless another canonical target is intentional.", failure_stage="understanding")
     elif page.canonical and not same_site(page.canonical, root_url):
-        add_finding(page, "high", "crawl-index", "Canonical points off-site", "Search engines may consolidate this page to another domain.", "Verify this is intentional; otherwise set canonical to the preferred same-site URL.", [page.canonical])
+        add_finding(page, "high", "crawl-index", "Canonical points off-site", "Search engines may consolidate this page to another domain.", "Verify this is intentional; otherwise set canonical to the preferred same-site URL.", [page.canonical], "understanding")
 
     if "noindex" in page.meta_robots.lower():
         add_finding(page, "critical", "crawl-index", "Page has noindex", "The page is explicitly excluded from indexing.", "Remove noindex if the page should appear in search or AI answers.", [page.meta_robots])
@@ -310,10 +503,13 @@ def audit_page(url: str, root_url: str, timeout: int) -> Tuple[PageAudit, List[s
     if page.forms and page.inputs_without_label_or_name:
         add_finding(page, "high", "agent-ready", "Form inputs lack labels or names", "Users, assistive tech, and agents may fail to understand or submit forms.", "Add labels, input names, types, autocomplete, and accessible validation.", [f"problem inputs={page.inputs_without_label_or_name} of {page.inputs}"])
 
+    if profile == "recruiting":
+        audit_recruiting_schema(page, json_ld_nodes)
+
     return page, discovered_links
 
 
-def audit_site(start_url: str, max_pages: int, timeout: int) -> Dict:
+def audit_site(start_url: str, max_pages: int, timeout: int, profile: str = "generic") -> Dict:
     start_url = clean_url(start_url)
     parsed = urllib.parse.urlparse(start_url)
     if not parsed.scheme:
@@ -328,15 +524,15 @@ def audit_site(start_url: str, max_pages: int, timeout: int) -> Dict:
     sitemap_status, _, _, sitemap_text, sitemap_error = fetch(sitemap_url, timeout=timeout)
 
     if robots_error or not robots_status or robots_status >= 400:
-        site_findings.append(Finding("medium", "crawler-governance", robots_url, "robots.txt not fetchable", "Crawler policy is unclear or unavailable.", "Publish a valid robots.txt or confirm the absence is intentional.", [robots_error or f"status={robots_status}"]))
+        site_findings.append(Finding("medium", "crawler-governance", robots_url, "robots.txt not fetchable", "Crawler policy is unclear or unavailable.", "Publish a valid robots.txt or confirm the absence is intentional.", [robots_error or f"status={robots_status}"], "access"))
     else:
         if re.search(r"(?im)^user-agent:\s*(OAI-SearchBot|GPTBot|Google-Extended)", robots_text) is None:
-            site_findings.append(Finding("low", "crawler-governance", robots_url, "No explicit AI crawler policy found", "The default wildcard policy may be acceptable, but search-vs-training intent is not documented.", "Decide and document policies for AI search and training crawlers.", []))
+            site_findings.append(Finding("low", "crawler-governance", robots_url, "No explicit AI crawler policy found", "The default wildcard policy may be acceptable, but search-vs-training intent is not documented.", "Decide and document policies for AI search and training crawlers.", [], "access"))
         if re.search(r"(?ims)^user-agent:\s*\*.*?disallow:\s*/\s*$", robots_text):
-            site_findings.append(Finding("critical", "crawler-governance", robots_url, "Wildcard robots.txt blocks entire site", "Most compliant crawlers may not crawl the site.", "Remove or narrow the wildcard Disallow if public indexing is desired.", []))
+            site_findings.append(Finding("critical", "crawler-governance", robots_url, "Wildcard robots.txt blocks entire site", "Most compliant crawlers may not crawl the site.", "Remove or narrow the wildcard Disallow if public indexing is desired.", [], "access"))
 
     if sitemap_error or not sitemap_status or sitemap_status >= 400:
-        site_findings.append(Finding("medium", "crawl-index", sitemap_url, "sitemap.xml not fetchable", "Search engines may have less reliable URL discovery.", "Publish sitemap.xml or a sitemap index and reference it in robots.txt.", [sitemap_error or f"status={sitemap_status}"]))
+        site_findings.append(Finding("medium", "crawl-index", sitemap_url, "sitemap.xml not fetchable", "Search engines may have less reliable URL discovery.", "Publish sitemap.xml or a sitemap index and reference it in robots.txt.", [sitemap_error or f"status={sitemap_status}"], "discovery"))
 
     queue = deque([start_url])
     seen = set()
@@ -347,7 +543,7 @@ def audit_site(start_url: str, max_pages: int, timeout: int) -> Dict:
         if url in seen:
             continue
         seen.add(url)
-        page, links = audit_page(url, root, timeout)
+        page, links = audit_page(url, root, timeout, profile=profile)
         pages.append(page)
         for link in links:
             if link not in seen and len(seen) + len(queue) < max_pages * 3:
@@ -358,10 +554,23 @@ def audit_site(start_url: str, max_pages: int, timeout: int) -> Dict:
     for p in pages:
         all_findings.extend(p.findings)
 
+    if profile == "recruiting" and not any(p.job_posting_count for p in pages):
+        all_findings.append(Finding(
+            "medium",
+            "structured-data",
+            start_url,
+            "No JobPosting detected in the crawled recruiting sample",
+            "Active job details may be outside the crawl sample, hosted on another domain, or missing machine-readable job markup.",
+            "Inventory active job URLs and ATS/external domains, then validate visible job details and current official JobPosting requirements.",
+            [f"pages crawled={len(pages)}"],
+            "discovery",
+        ))
+
     score = estimate_score(all_findings)
     return {
         "target": start_url,
         "root": root,
+        "profile": profile,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "limits": {"max_pages": max_pages, "timeout": timeout, "note": "static HTML audit; no browser rendering or Search Console data"},
         "robots": {"url": robots_url, "status": robots_status, "error": robots_error, "has_text": bool(robots_text)},
@@ -400,6 +609,7 @@ def to_markdown(result: Dict) -> str:
     lines.append("")
     lines.append(f"Target: {result['target']}")
     lines.append(f"Generated: {result['generated_at']}")
+    lines.append(f"Profile: `{result.get('profile', 'generic')}`")
     score = result["score_estimate"]
     lines.append(f"Readiness: **{score['readiness']}**")
     lines.append(f"Score estimate: **{score['score']} / 1000**")
@@ -422,6 +632,7 @@ def to_markdown(result: Dict) -> str:
             lines.append(f"### {i}. [{f['severity'].upper()}] {f['finding']}")
             lines.append("")
             lines.append(f"- Module: `{f['module']}`")
+            lines.append(f"- Failure stage: `{f.get('failure_stage') or 'not-applicable'}`")
             lines.append(f"- Page: `{f['page']}`")
             lines.append(f"- Impact: {f['impact']}")
             lines.append(f"- Fix: {f['fix']}")
@@ -440,6 +651,9 @@ def to_markdown(result: Dict) -> str:
         lines.append(f"- H1: {', '.join(p['h1']) if p['h1'] else '(missing)'}")
         lines.append(f"- Canonical: {p['canonical'] or '(missing)'}")
         lines.append(f"- JSON-LD: {p['json_ld_valid_count']} valid / {p['json_ld_count']} total")
+        lines.append(f"- Schema types: {', '.join(p.get('json_ld_types', [])) or '(none)'}")
+        if result.get("profile") == "recruiting":
+            lines.append(f"- JobPosting objects: {p.get('job_posting_count', 0)}")
         lines.append(f"- Internal links: {p['links_internal']}; external links: {p['links_external']}")
         lines.append("")
     return "\n".join(lines)
@@ -451,10 +665,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--max-pages", type=int, default=10, help="Maximum pages to crawl")
     ap.add_argument("--timeout", type=int, default=15, help="HTTP timeout in seconds")
     ap.add_argument("--format", choices=["json", "markdown"], default="markdown")
+    ap.add_argument("--profile", choices=["generic", "recruiting"], default="generic", help="Apply optional domain-specific checks")
     ap.add_argument("--out", help="Output file path")
     args = ap.parse_args(argv)
 
-    result = audit_site(args.url, max_pages=args.max_pages, timeout=args.timeout)
+    result = audit_site(args.url, max_pages=args.max_pages, timeout=args.timeout, profile=args.profile)
     output = json.dumps(result, ensure_ascii=False, indent=2) if args.format == "json" else to_markdown(result)
     if args.out:
         with open(args.out, "w", encoding="utf-8") as f:

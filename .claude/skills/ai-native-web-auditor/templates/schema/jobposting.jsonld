@@ -1,0 +1,41 @@
+{
+  "@context": "https://schema.org",
+  "@type": "JobPosting",
+  "title": "{{job_title}}",
+  "description": "{{visible_job_description}}",
+  "identifier": {
+    "@type": "PropertyValue",
+    "name": "{{hiring_organization_name}}",
+    "value": "{{internal_job_id}}"
+  },
+  "datePosted": "{{date_posted_yyyy_mm_dd}}",
+  "validThrough": "{{valid_through_iso_8601}}",
+  "employmentType": "{{employment_type}}",
+  "hiringOrganization": {
+    "@type": "Organization",
+    "name": "{{hiring_organization_name}}",
+    "sameAs": "{{canonical_organization_url}}"
+  },
+  "jobLocation": {
+    "@type": "Place",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "{{street_address}}",
+      "addressLocality": "{{locality}}",
+      "addressRegion": "{{region}}",
+      "postalCode": "{{postal_code}}",
+      "addressCountry": "{{country_code}}"
+    }
+  },
+  "baseSalary": {
+    "@type": "MonetaryAmount",
+    "currency": "{{currency}}",
+    "value": {
+      "@type": "QuantitativeValue",
+      "minValue": "{{minimum_salary}}",
+      "maxValue": "{{maximum_salary}}",
+      "unitText": "{{salary_unit}}"
+    }
+  },
+  "url": "{{canonical_job_url}}"
+}

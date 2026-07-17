@@ -1,6 +1,6 @@
 # AI Native Web Auditor / Implementer Skill
 
-SEO、AIO、LLMO、AIクローラー方針、構造化データ、Core Web Vitals、アクセシビリティ、AIエージェント対応をまとめて監査・実装・検証するためのスキルです。
+SEO、AIO、LLMO、AIクローラー方針、構造化データ、証拠・ファクト管理、Core Web Vitals、アクセシビリティ、AIエージェント対応をまとめて監査・実装・検証するためのスキルです。採用サイト向けには、求人情報、`JobPosting`、社員取材、応募導線を扱う `recruiting` プロファイルを備えています。
 
 ## 対応エージェント
 
@@ -45,4 +45,10 @@ AI Native Web Auditorスキルを使って、https://example.com をSEO、AIO、
 
 ```bash
 python3 .agents/skills/ai-native-web-auditor/scripts/audit_site.py https://example.com --max-pages 20 --format markdown --out audit-report.md
+```
+
+採用サイトでは `recruiting` プロファイルを指定します。
+
+```bash
+python3 .agents/skills/ai-native-web-auditor/scripts/audit_site.py https://example.com/careers --profile recruiting --max-pages 20 --format markdown
 ```

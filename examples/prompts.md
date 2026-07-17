@@ -23,3 +23,9 @@ Use the AI Native Web Auditor skill in cms_patch mode. Generate WordPress-ready 
 ```text
 Use the AI Native Web Auditor skill in verify mode. Re-check the changes in this branch and report remaining critical/high issues only.
 ```
+
+## Recruiting audit
+
+```text
+Use the AI Native Web Auditor skill with the recruiting profile to audit this career site. Reconcile the canonical job facts with the ATS and external channels, validate active and expired JobPosting markup, assess employee-interview evidence boundaries, test the application flow, and measure availability, visibility, engagement, and outcomes separately.
+```

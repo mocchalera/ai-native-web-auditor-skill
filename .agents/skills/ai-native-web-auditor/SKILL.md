@@ -1,6 +1,6 @@
 ---
 name: ai-native-web-auditor
-description: Audit, implement, and verify AI-native website readiness across SEO, AIO/AI Search, LLMO, structured data, crawler governance, Core Web Vitals, accessibility, and agent-ready action flows. Use when asked to inspect, fix, or design websites for search engines, AI answers, LLM citation, and browser/commerce agents.
+description: Audit, implement, and verify AI-native website readiness across SEO, AIO/AI Search, LLMO, structured data, crawler governance, evidence and fact governance, Core Web Vitals, accessibility, and agent-ready action flows. Use when asked to inspect, fix, or design websites for search engines, AI answers, LLM citation, browser/commerce agents, employer branding, recruiting sites, career pages, hiring information, or JobPosting markup.
 ---
 
 # AI Native Web Auditor / Implementer
@@ -13,20 +13,9 @@ Turn a website into an AI-native brand interface:
 - search engines can crawl, index, and understand the site;
 - AI answer engines and LLMs can quote, compare, and summarize the site accurately;
 - browser and commerce agents can complete safe actions such as inquiry, reservation, checkout, or comparison.
+- information owners can trace, verify, expire, and update important public claims.
 
 Never promise rankings, indexing, AI citations, or traffic. Maximize eligibility, clarity, trust, crawlability, measurability, and implementation quality.
-
-## Trigger phrases
-
-Use this skill for requests containing terms such as:
-
-- SEO audit, technical SEO, Search Console, crawlability, indexability
-- AIO, AI Overview optimization, AI Mode, AI Search, answer engine optimization
-- LLMO, GEO, LLM visibility, ChatGPT search, Perplexity, Copilot, Gemini
-- structured data, schema.org, JSON-LD, rich results
-- robots.txt, GPTBot, OAI-SearchBot, Google-Extended, AI crawler policy
-- Core Web Vitals, accessibility, semantic HTML, agent-ready UX
-- website implementation plan, PR, CMS instructions, web audit report
 
 ## Operating modes
 
@@ -45,13 +34,15 @@ Proceed with the best available information. Do not block on missing data unless
 Recommended input fields:
 
 - site URL and target pages
-- business type: corporate, local, ecommerce, tourism, media, SaaS, portfolio, marketplace, other
+- business type: corporate, local, ecommerce, tourism, media, SaaS, portfolio, marketplace, recruiting, other
+- audit profile: `generic` or `recruiting`
 - CMS/framework: WordPress, Shopify, Webflow, Next.js, Astro, static, custom, other
 - target locales and markets
 - primary conversions: inquiry, reservation, purchase, subscription, lead magnet, brand recall
 - AI crawler policy preference: allow AI search, allow training, disallow training, unsure
 - implementation permission: audit only, patch repository, generate CMS instructions
 - available telemetry: Google Search Console, Bing Webmaster Tools, GA4, server logs, CDN/WAF logs
+- available governance artifacts: fact ledger, content inventory, source records, owners, review dates
 
 ## Non-negotiable guardrails
 
@@ -62,6 +53,9 @@ Reject or warn against:
 - doorway pages, scaled low-value AI pages, keyword stuffing, scraped pages, or thin comparison pages;
 - structured data that contradicts visible content;
 - fabricated performance numbers, traffic numbers, search rankings, AI citations, or screenshots;
+- presenting one person's experience as a universal policy or organization-wide fact;
+- publishing interview material beyond the recorded consent, review, or anonymity boundary;
+- treating FAQ counts, article counts, interview counts, or prompt wins as guaranteed AIO outcomes;
 - exposing private pages through robots.txt or relying on robots.txt as access control;
 - bypassing CAPTCHA, paywalls, authentication, rate limits, or security controls.
 
@@ -72,9 +66,23 @@ If a user asks for “perfect SEO/AIO/LLMO,” define perfection operationally a
 ### 0. Establish scope
 
 1. Identify the target domain, page set, repository/CMS, and implementation permission.
-2. Classify the business model and conversion goals.
+2. Classify the business model, audit profile, decision audience, and conversion goals.
 3. Decide whether the task needs live web verification. For current search-engine, AI-crawler, or tool-behavior claims, use up-to-date official documentation when available.
 4. State any assumptions in the report.
+
+If the site concerns careers, employer branding, hiring, or job listings, select the `recruiting` profile and read `references/domain-profiles/recruiting.md` before auditing or patching.
+
+### 0.1 Diagnose the answer pipeline
+
+Classify relevant defects by the earliest failed stage:
+
+1. `discovery`: the URL or entity cannot be found;
+2. `access`: the content cannot be fetched or rendered;
+3. `understanding`: the entity, claim, condition, date, or relationship is unclear or contradictory;
+4. `selection`: useful information exists but is poorly matched to real decision questions or lacks differentiating evidence;
+5. `generation-attribution`: observed answers are inaccurate, unstable, unsupported, or cite the wrong source.
+
+Read `references/aio-diagnostic-model.md` when diagnosing AIO failures, assigning priorities, or designing measurement. Fix the earliest broken stage before later-stage polish.
 
 ### 1. Baseline crawl and evidence capture
 
@@ -85,6 +93,7 @@ Gather, when available:
 - rendered HTML if the environment supports it;
 - JSON-LD and visible content samples;
 - form and action flows;
+- source records, claim owners, confirmation dates, and expiration rules for important facts;
 - analytics/search console/server-log evidence if provided.
 
 Use `scripts/audit_site.py` for deterministic first-pass checks when network access and Python are available:
@@ -94,6 +103,7 @@ python3 ${CLAUDE_SKILL_DIR:-.}/scripts/audit_site.py https://example.com --max-p
 ```
 
 For Codex or Antigravity, replace `${CLAUDE_SKILL_DIR}` with the current skill directory if needed.
+For recruiting and career sites, add `--profile recruiting`; use the generic profile for other sites.
 
 ### 2. Crawl, index, and technical SEO audit
 
@@ -137,10 +147,13 @@ Check:
 - visible publication/update dates where freshness matters;
 - consistent entity names for organization, product, service, person, place, and event;
 - evidence for claims;
+- clear boundaries between official facts, firsthand experiences, inference, and unknowns;
+- information owners, verification dates, and expiry/review dates for volatile claims;
 - non-commodity information that cannot be replaced by generic AI prose;
 - no hidden prompts or manipulative text aimed at LLMs.
 
 Generate improvements as human-readable blocks, not machine-only text. Keep content useful to users first.
+For claim-heavy or decision-critical pages, read `references/evidence-governance.md` and use a fact ledger plus a decision-answer block.
 
 ### 5. Structured data audit and implementation
 
@@ -205,7 +218,18 @@ Check Core Web Vitals readiness:
 
 Also review image dimensions, lazy loading, fonts, render-blocking resources, JavaScript weight, caching, layout shifts, motion, and mobile usability.
 
-### 9. Implementation
+### 9. Measurement and information operations
+
+Measure four distinct levels without treating one as proof of another:
+
+1. `availability`: fetchability, indexing, crawler access, and current source availability;
+2. `visibility`: impressions, citations, cited URLs, and answer accuracy under recorded conditions;
+3. `engagement`: referral sessions, landing behavior, navigation, and decision-content use;
+4. `outcome`: inquiry, reservation, purchase, application, qualified lead, or another business result.
+
+Record platform, model or surface, date, locale, login state, search mode, prompt, answer, cited URLs, and accuracy judgment for prompt observations. Treat results as observations, not universal rankings.
+
+### 10. Implementation
 
 When allowed to patch:
 
@@ -217,7 +241,7 @@ When allowed to patch:
 6. Add tests or validation scripts when possible.
 7. Provide a PR-style summary with changed files, risk notes, and verification steps.
 
-### 10. Verification
+### 11. Verification
 
 Before finalizing, verify as much as the environment allows:
 
@@ -253,6 +277,8 @@ Reports must include:
 9. Verification checklist
 10. Monitoring plan
 11. Assumptions, limitations, and sources checked
+12. Failure-stage diagnosis and evidence gaps
+13. Information ownership and freshness actions
 
 Use the templates in `references/output-contract.md` and `templates/` when available.
 
@@ -264,5 +290,8 @@ Use the templates in `references/output-contract.md` and `templates/` when avail
 - `references/safety-guardrails.md`: anti-spam and anti-deception rules
 - `references/source-policy.md`: how to treat official docs and volatile claims
 - `references/output-contract.md`: report schemas and issue schema
+- `references/aio-diagnostic-model.md`: answer-stage diagnosis, five-layer triage, and measurement ladder
+- `references/evidence-governance.md`: fact ledger, evidence types, and decision-answer rules
+- `references/domain-profiles/recruiting.md`: recruiting-site, JobPosting, interview, and application-flow requirements
 - `scripts/audit_site.py`: deterministic first-pass static/site audit
 - `templates/`: robots.txt, JSON-LD, report, and content block templates

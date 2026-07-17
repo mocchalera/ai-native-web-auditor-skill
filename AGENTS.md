@@ -17,6 +17,7 @@ This repository distributes the `ai-native-web-auditor` skill for agents that au
 
 ```bash
 python3 scripts/validate_package.py
+python3 -m unittest discover -s tests -v
 python3 .agents/skills/ai-native-web-auditor/scripts/audit_site.py https://example.com --max-pages 1 --format json
 ```
 

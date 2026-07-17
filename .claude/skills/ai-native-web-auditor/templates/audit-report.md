@@ -3,6 +3,7 @@
 Target: {{target}}
 Date: {{date}}
 Mode: {{mode}}
+Profile: {{profile}}
 Readiness: {{readiness}}
 Score: {{score}} / 1000
 
@@ -25,6 +26,18 @@ Score: {{score}} / 1000
 | Page | Severity | Module | Finding | Fix |
 |---|---|---|---|---|
 | {{page}} | {{severity}} | {{module}} | {{finding}} | {{fix}} |
+
+## Answer-pipeline diagnosis
+
+| Stage | Evidence | Defect | Next verification |
+|---|---|---|---|
+| {{failure_stage}} | {{evidence}} | {{defect}} | {{verification}} |
+
+## Evidence gaps and information ownership
+
+| Claim or artifact | Evidence gap | Source of truth | Owner | Review/expiry action |
+|---|---|---|---|---|
+| {{claim}} | {{evidence_gap}} | {{source_of_truth}} | {{owner}} | {{action}} |
 
 ## AI crawler policy
 
